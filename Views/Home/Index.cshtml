@@ -1,0 +1,163 @@
+﻿
+@using Actividad04Middleware.Models
+@{
+    ViewData["Title"] = "Panel principal";
+    var medicamentos = ViewBag.Medicamentos as List<Medicamento> ?? new List<Medicamento>();
+}
+
+<section class="welcome-section">
+    <div>
+        <span class="section-eyebrow">RESUMEN GENERAL</span>
+        <h1>Panel de inventario</h1>
+        <p>Administra tus medicamentos, controla los lotes y revisa los vencimientos.</p>
+    </div>
+    <div class="today-badge">
+        <span>◷</span> @DateTime.Now.ToString("dd/MM/yyyy")
+    </div>
+</section>
+
+<section class="stats-grid">
+    <article class="stat-card">
+        <div class="stat-top">
+            <span class="stat-icon blue">▤</span>
+            <span class="stat-tag">Catálogo</span>
+        </div>
+        <div class="stat-number">@ViewBag.TotalMedicamentos</div>
+        <div class="stat-label">Medicamentos registrados</div>
+        <div class="stat-bottom">Productos en el catálogo</div>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-top">
+            <span class="stat-icon green">▣</span>
+            <span class="stat-tag">Existencias</span>
+        </div>
+        <div class="stat-number">@ViewBag.TotalLotes</div>
+        <div class="stat-label">Lotes registrados</div>
+        <div class="stat-bottom">Lotes en el inventario</div>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-top">
+            <span class="stat-icon orange">⚑</span>
+            <span class="stat-tag">Atención</span>
+        </div>
+        <div class="stat-number">@ViewBag.StockBajo</div>
+        <div class="stat-label">Medicamentos con stock bajo</div>
+        <div class="stat-bottom">Igual o inferior al stock mínimo</div>
+    </article>
+
+    <article class="stat-card">
+        <div class="stat-top">
+            <span class="stat-icon red">◷</span>
+            <span class="stat-tag">Vencimiento</span>
+        </div>
+        <div class="stat-number">@ViewBag.ProximosVencer</div>
+        <div class="stat-label">Lotes próximos a vencer</div>
+        <div class="stat-bottom">Dentro de los próximos 30 días</div>
+    </article>
+</section>
+
+<section class="content-card" id="inventario">
+    <div class="card-heading">
+        <div>
+            <span class="section-eyebrow">CONTROL DE EXISTENCIAS</span>
+            <h3>Medicamentos recientes</h3>
+            <p>Últimos medicamentos incorporados al catálogo.</p>
+        </div>
+        <span class="record-count">@medicamentos.Count registros</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="inventory-table">
+            <thead>
+                <tr>
+                    <th>MEDICAMENTO</th>
+                    <th>PRINCIPIO ACTIVO</th>
+                    <th>PRESENTACIÓN</th>
+                    <th>STOCK ACTUAL</th>
+                    <th>STOCK MÍNIMO</th>
+                    <th>ESTADO</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (medicamentos.Any())
+                {
+                    @foreach (var medicamento in medicamentos)
+                    {
+                        var stock = medicamento.Lotes.Sum(l => l.Cantidad);
+                        var bajo = stock <= medicamento.StockMinimo;
+
+                        <tr>
+                            <td><strong>@medicamento.Nombre</strong></td>
+                            <td>@medicamento.PrincipioActivo</td>
+                            <td>@medicamento.Presentacion</td>
+                            <td><strong>@stock</strong></td>
+                            <td>@medicamento.StockMinimo</td>
+                            <td>
+                                @if (bajo)
+                                {
+                                    <span class="status-badge warning">Stock bajo</span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge success">Disponible</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <div class="empty-icon">▤</div>
+                            <strong>No hay medicamentos registrados</strong>
+                            <p>Cuando registres medicamentos aparecerán aquí.</p>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="bottom-grid">
+    <article class="content-card info-card" id="alertas">
+        <div class="card-heading">
+            <div>
+                <span class="section-eyebrow">SEGUIMIENTO</span>
+                <h3>Control de inventario</h3>
+            </div>
+            <span class="info-symbol">✓</span>
+        </div>
+        <p>El sistema calcula las existencias sumando las cantidades de los lotes asociados a cada medicamento.</p>
+        <div class="info-line">
+            <span>Control de stock mínimo</span>
+            <strong>Activo</strong>
+        </div>
+        <div class="info-line">
+            <span>Control de vencimientos</span>
+            <strong>Activo</strong>
+        </div>
+    </article>
+
+    <article class="content-card info-card" id="lotes">
+        <div class="card-heading">
+            <div>
+                <span class="section-eyebrow">TRAZABILIDAD</span>
+                <h3>Lotes y vencimientos</h3>
+            </div>
+            <span class="info-symbol">◷</span>
+        </div>
+        <p>Se consideran próximos a vencer los lotes cuya fecha de vencimiento está entre hoy y los siguientes 30 días.</p>
+        <div class="info-line">
+            <span>Lotes registrados</span>
+            <strong>@ViewBag.TotalLotes</strong>
+        </div>
+        <div class="info-line">
+            <span>Próximos vencimientos</span>
+            <strong>@ViewBag.ProximosVencer</strong>
+        </div>
+    </article>
+</section>

@@ -1,0 +1,78 @@
+﻿
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - FarmaStock</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Actividad04Middleware.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                <span class="brand-icon">✚</span>
+                <span>Farma<span class="brand-light">Stock</span></span>
+            </a>
+
+            <div class="sidebar-label">MENÚ PRINCIPAL</div>
+
+            <nav class="side-nav">
+                <a class="side-link active" asp-controller="Home" asp-action="Index">
+                    <span>▦</span> Panel principal
+                </a>
+                <a class="side-link" href="#inventario">
+                    <span>▤</span> Inventario
+                </a>
+                <a class="side-link" href="#lotes">
+                    <span>▣</span> Lotes y vencimientos
+                </a>
+                <a class="side-link" href="#alertas">
+                    <span>⚑</span> Alertas
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-status">
+                    <span class="status-dot"></span>
+                    Sistema conectado
+                    <small>PostgreSQL</small>
+                </div>
+                <div class="sidebar-footer">FarmaStock · 2026</div>
+            </div>
+        </aside>
+
+        <div class="main-area">
+            <header class="topbar">
+                <div>
+                    <span class="topbar-caption">GESTIÓN FARMACÉUTICA</span>
+                    <h2>Panel de control</h2>
+                </div>
+                <div class="topbar-user">
+                    <span class="user-avatar">F</span>
+                    <div>
+                        <strong>Administrador</strong>
+                        <small>Inventario</small>
+                    </div>
+                </div>
+            </header>
+
+            <main class="content-area">
+                @RenderBody()
+            </main>
+
+            <footer class="main-footer">
+                FarmaStock · Sistema de inventario farmacéutico
+                <span>Desarrollado con ASP.NET Core y PostgreSQL</span>
+            </footer>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
