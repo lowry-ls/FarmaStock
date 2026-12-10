@@ -1,0 +1,36 @@
+
+@model Actividad04Middleware.Models.Medicamento
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="mb-3">
+    <label asp-for="Nombre" class="form-label"></label>
+    <input asp-for="Nombre" class="form-control" />
+    <span asp-validation-for="Nombre" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="PrincipioActivo" class="form-label"></label>
+    <input asp-for="PrincipioActivo" class="form-control" />
+    <span asp-validation-for="PrincipioActivo" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Presentacion" class="form-label"></label>
+    <input asp-for="Presentacion" class="form-control" />
+    <span asp-validation-for="Presentacion" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="StockMinimo" class="form-label"></label>
+    <input asp-for="StockMinimo" type="number" min="0" class="form-control" />
+    <span asp-validation-for="StockMinimo" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="FarmaciaId" class="form-label"></label>
+    <select asp-for="FarmaciaId" asp-items="ViewBag.Farmacias" class="form-select">
+        <option value="0">Seleccione una farmacia</option>
+    </select>
+    <span asp-validation-for="FarmaciaId" class="text-danger"></span>
+</div>
