@@ -1,0 +1,165 @@
+﻿@model Actividad04Middleware.ViewModels.CompraEntradaViewModel
+@{
+    ViewData["Title"] = "Nueva compra";
+}
+
+<div class="mb-4">
+    <a asp-action="Index" class="text-decoration-none">← Volver a compras</a>
+    <h2 class="mt-2">Registrar compra</h2>
+    <p class="text-muted">Completa los datos del documento y agrega los medicamentos recibidos.</p>
+</div>
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white fw-semibold">Información de la compra</div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="NumeroDocumento" class="form-label">Número de documento</label>
+                    <input asp-for="NumeroDocumento" class="form-control" />
+                    <span asp-validation-for="NumeroDocumento" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="FechaCompra" class="form-label">Fecha de compra</label>
+                    <input asp-for="FechaCompra" type="date" class="form-control" />
+                    <span asp-validation-for="FechaCompra" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="ProveedorId" class="form-label">Proveedor</label>
+                    <select asp-for="ProveedorId" asp-items="ViewBag.Proveedores" class="form-select">
+                        <option value="0">Seleccionar proveedor</option>
+                    </select>
+                    <span asp-validation-for="ProveedorId" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="FarmaciaId" class="form-label">Farmacia receptora</label>
+                    <select asp-for="FarmaciaId" asp-items="ViewBag.Farmacias" class="form-select">
+                        <option value="0">Seleccionar farmacia</option>
+                    </select>
+                    <span asp-validation-for="FarmaciaId" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Observacion" class="form-label">Observaciones</label>
+                    <input asp-for="Observacion" class="form-control" placeholder="Observaciones opcionales" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <span class="fw-semibold">Medicamentos y lotes recibidos</span>
+            <button type="button" id="agregarDetalle" class="btn btn-sm btn-outline-primary">+ Agregar medicamento</button>
+        </div>
+        <div class="card-body">
+            <div id="detallesCompra">
+                @for (var i = 0; i < Model.Detalles.Count; i++)
+                {
+                    <div class="detalle-compra border rounded p-3 mb-3">
+                        <div class="d-flex justify-content-between mb-3">
+                            <strong>Producto <span class="numero-detalle">@(i + 1)</span></strong>
+                            <button type="button" class="btn btn-sm btn-outline-danger quitar-detalle">Quitar</button>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Medicamento</label>
+                                <select name="Detalles[@i].MedicamentoId" class="form-select" required>
+                                    <option value="0">Seleccionar medicamento</option>
+                                    @foreach (var medicamento in (IEnumerable<Actividad04Middleware.Models.Medicamento>)ViewBag.Medicamentos)
+                                    {
+                                        <option value="@medicamento.Id" selected="@(Model.Detalles[i].MedicamentoId == medicamento.Id)">
+                                            @medicamento.Nombre
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">Cantidad</label>
+                                <input name="Detalles[@i].Cantidad" type="number" min="1" value="@Model.Detalles[i].Cantidad" class="form-control cantidad" required />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Precio unitario (Bs)</label>
+                                <input name="Detalles[@i].PrecioUnitario" type="number" min="0.01" step="0.01" value="@Model.Detalles[i].PrecioUnitario.ToString(System.Globalization.CultureInfo.InvariantCulture)" class="form-control precio" required />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Código del lote</label>
+                                <input name="Detalles[@i].CodigoLote" value="@Model.Detalles[i].CodigoLote" class="form-control" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Fecha de fabricación</label>
+                                <input name="Detalles[@i].FechaFabricacion" type="date" value="@Model.Detalles[i].FechaFabricacion?.ToString("yyyy-MM-dd")" class="form-control" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Fecha de vencimiento</label>
+                                <input name="Detalles[@i].FechaVencimiento" type="date" value="@Model.Detalles[i].FechaVencimiento.ToString("yyyy-MM-dd")" class="form-control" />
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="text-end fs-5 fw-bold">
+                Total estimado: <span id="totalCompra">Bs 0,00</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 mb-4">
+        <a asp-action="Index" class="btn btn-light">Cancelar</a>
+        <button type="submit" class="btn btn-primary">Registrar compra</button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const contenedor = document.getElementById('detallesCompra');
+
+        function actualizarFilas() {
+            const filas = [...contenedor.querySelectorAll('.detalle-compra')];
+            filas.forEach((fila, indice) => {
+                fila.querySelector('.numero-detalle').textContent = indice + 1;
+                fila.querySelectorAll('[name]').forEach(campo => {
+                    campo.name = campo.name.replace(/Detalles\[\d+\]/, `Detalles[${indice}]`);
+                });
+            });
+            calcularTotal();
+        }
+
+        function calcularTotal() {
+            let total = 0;
+            contenedor.querySelectorAll('.detalle-compra').forEach(fila => {
+                const cantidad = Number(fila.querySelector('.cantidad').value) || 0;
+                const precio = Number(fila.querySelector('.precio').value) || 0;
+                total += cantidad * precio;
+            });
+            document.getElementById('totalCompra').textContent =
+                'Bs ' + total.toLocaleString('es-BO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        document.getElementById('agregarDetalle').addEventListener('click', () => {
+            const filas = contenedor.querySelectorAll('.detalle-compra');
+            const nueva = filas[0].cloneNode(true);
+            nueva.querySelectorAll('input').forEach(input => input.value = '');
+            nueva.querySelectorAll('select').forEach(select => select.selectedIndex = 0);
+            contenedor.appendChild(nueva);
+            actualizarFilas();
+        });
+
+        contenedor.addEventListener('click', evento => {
+            if (evento.target.classList.contains('quitar-detalle')) {
+                const filas = contenedor.querySelectorAll('.detalle-compra');
+                if (filas.length > 1) {
+                    evento.target.closest('.detalle-compra').remove();
+                    actualizarFilas();
+                }
+            }
+        });
+
+        contenedor.addEventListener('input', calcularTotal);
+        actualizarFilas();
+    </script>
+}
+

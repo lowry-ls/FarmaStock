@@ -1,0 +1,64 @@
+﻿@model IEnumerable<Actividad04Middleware.Models.Compra>
+@{
+    ViewData["Title"] = "Compras";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>Compras</h2>
+        <p class="text-muted mb-0">Registro e historial de compras a proveedores.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> Nueva compra
+    </a>
+</div>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success">@TempData["Mensaje"]</div>
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Documento</th>
+                        <th>Fecha</th>
+                        <th>Proveedor</th>
+                        <th>Farmacia</th>
+                        <th>Estado</th>
+                        <th class="text-end">Total</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var compra in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@compra.NumeroDocumento</td>
+                        <td>@compra.FechaCompra.ToString("dd/MM/yyyy")</td>
+                        <td>@compra.Proveedor?.RazonSocial</td>
+                        <td>@compra.Farmacia?.Nombre</td>
+                        <td>
+                            <span class="badge @(compra.Estado == "REGISTRADA" ? "bg-success" : "bg-secondary")">
+                                @compra.Estado
+                            </span>
+                        </td>
+                        <td class="text-end">Bs @compra.Total.ToString("N2")</td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@compra.Id"
+                               class="btn btn-sm btn-outline-primary">Ver detalle</a>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">Todavía no hay compras registradas.</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

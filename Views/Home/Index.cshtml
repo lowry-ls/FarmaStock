@@ -85,7 +85,7 @@
                 {
                     @foreach (var medicamento in medicamentos)
                     {
-                        var stock = medicamento.Lotes.Sum(l => l.Cantidad);
+                        var stock = medicamento.Lotes.Sum(l => l.CantidadActual);
                         var bajo = stock <= medicamento.StockMinimo;
 
                         <tr>
@@ -161,3 +161,4 @@
         </div>
     </article>
 </section>
+
