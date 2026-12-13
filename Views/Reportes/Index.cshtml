@@ -1,0 +1,234 @@
+﻿@model Actividad04Middleware.ViewModels.ReporteInventarioViewModel
+
+@{
+    ViewData["Title"] = "Reportes";
+}
+
+<div class="mb-4">
+    <h2>Reportes de inventario</h2>
+    <p class="text-muted">Resumen y seguimiento de las existencias de la farmacia.</p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Medicamentos registrados</p>
+                <h3>@Model.TotalMedicamentos</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Unidades disponibles</p>
+                <h3>@Model.TotalUnidades</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Lotes registrados</p>
+                <h3>@Model.TotalLotes</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card h-100 border-warning">
+            <div class="card-body">
+                <p class="text-muted mb-1">Lotes próximos a vencer</p>
+                <h3 class="text-warning">@Model.LotesPorVencer</h3>
+                <small class="text-muted">Dentro de los próximos 90 días.</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card h-100 border-danger">
+            <div class="card-body">
+                <p class="text-muted mb-1">Lotes vencidos con existencias</p>
+                <h3 class="text-danger">@Model.LotesVencidos</h3>
+                <small class="text-muted">Requieren revisión.</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="mb-3">Medicamentos con stock bajo</h5>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Medicamento</th>
+                        <th>Stock actual</th>
+                        <th>Stock mínimo</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.MedicamentosBajoStock.Any())
+                    {
+                        @foreach (var medicamento in Model.MedicamentosBajoStock)
+                        {
+                            <tr>
+                                <td>@medicamento.Nombre</td>
+                                <td>@medicamento.StockActual</td>
+                                <td>@medicamento.StockMinimo</td>
+                                <td>
+                                    @if (medicamento.StockActual == 0)
+                                    {
+                                        <span class="badge bg-danger">Sin existencias</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">Stock bajo</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-3">
+                                No hay medicamentos con stock bajo.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="mb-3">Lotes próximos a vencer</h5>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Medicamento</th>
+                        <th>Código de lote</th>
+                        <th>Existencias</th>
+                        <th>Fecha de vencimiento</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.LotesPorVencerDetalle.Any())
+                    {
+                        @foreach (var lote in Model.LotesPorVencerDetalle)
+                        {
+                            <tr>
+                                <td>@lote.Medicamento</td>
+                                <td>@lote.CodigoLote</td>
+                                <td>@lote.CantidadActual</td>
+                                <td>@lote.FechaVencimiento.ToString("dd/MM/yyyy")</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-3">
+                                No hay lotes próximos a vencer.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="mb-3">Lotes vencidos</h5>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Medicamento</th>
+                        <th>Código de lote</th>
+                        <th>Existencias</th>
+                        <th>Fecha de vencimiento</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.LotesVencidosDetalle.Any())
+                    {
+                        @foreach (var lote in Model.LotesVencidosDetalle)
+                        {
+                            <tr>
+                                <td>@lote.Medicamento</td>
+                                <td>@lote.CodigoLote</td>
+                                <td>@lote.CantidadActual</td>
+                                <td>@lote.FechaVencimiento.ToString("dd/MM/yyyy")</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-3">
+                                No hay lotes vencidos con existencias.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="mb-3">Últimos movimientos registrados</h5>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Medicamento</th>
+                        <th>Lote</th>
+                        <th>Tipo</th>
+                        <th>Cantidad</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.MovimientosRecientes.Any())
+                    {
+                        @foreach (var movimiento in Model.MovimientosRecientes)
+                        {
+                            <tr>
+                                <td>@movimiento.FechaMovimiento.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>@movimiento.Medicamento</td>
+                                <td>@movimiento.CodigoLote</td>
+                                <td>@movimiento.Tipo.Replace("_", " ")</td>
+                                <td>@movimiento.Cantidad</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-3">
+                                No hay movimientos registrados.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

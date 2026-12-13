@@ -1,0 +1,71 @@
+﻿@model Actividad04Middleware.Models.MovimientoInventario
+
+@{
+    ViewData["Title"] = "Registrar movimiento";
+}
+
+<div class="mb-4">
+    <h2>Registrar movimiento</h2>
+    <p class="text-muted">Registra una operación sobre las existencias de un lote.</p>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="LoteId" class="form-label">Lote</label>
+                <select asp-for="LoteId" asp-items="ViewBag.LoteId" class="form-select">
+                    <option value="">Selecciona un lote</option>
+                </select>
+                <span asp-validation-for="LoteId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Tipo" class="form-label">Tipo de movimiento</label>
+                <select asp-for="Tipo" class="form-select">
+                    <option value="">Selecciona el tipo</option>
+                    <option value="ENTRADA">Entrada</option>
+                    <option value="SALIDA">Salida</option>
+                    <option value="AJUSTE_POSITIVO">Ajuste positivo</option>
+                    <option value="AJUSTE_NEGATIVO">Ajuste negativo</option>
+                    <option value="DEVOLUCION">Devolución</option>
+                    <option value="VENCIMIENTO">Vencimiento</option>
+                </select>
+                <span asp-validation-for="Tipo" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Cantidad" class="form-label">Cantidad</label>
+                <input asp-for="Cantidad" type="number" min="1" class="form-control" />
+                <span asp-validation-for="Cantidad" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Referencia" class="form-label">Referencia</label>
+                <input asp-for="Referencia" class="form-control"
+                       placeholder="Ej. Documento o comprobante" />
+                <span asp-validation-for="Referencia" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Motivo" class="form-label">Motivo</label>
+                <textarea asp-for="Motivo" class="form-control" rows="3"
+                          placeholder="Describe el motivo del movimiento"></textarea>
+                <span asp-validation-for="Motivo" class="text-danger"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Guardar movimiento</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

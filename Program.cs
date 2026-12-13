@@ -15,6 +15,11 @@ builder.Services.AddDbContext<Actividad04Middleware.Data.ApplicationDbContext>(o
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 
 var app = builder.Build();
+using (var alcance = app.Services.CreateScope())
+{
+    var db = alcance.ServiceProvider.GetRequiredService<Actividad04Middleware.Data.ApplicationDbContext>();
+    await Actividad04Middleware.Data.InicializadorDatos.InicializarAsync(db);
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -93,3 +98,4 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 app.Run();
+

@@ -1,0 +1,152 @@
+﻿@model IEnumerable<Actividad04Middleware.Models.Lote>
+
+@{
+    ViewData["Title"] = "Lotes y vencimientos";
+    var hoy = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h2>Lotes y vencimientos</h2>
+        <p class="text-muted mb-0">Control de existencias y fechas de vencimiento.</p>
+    </div>
+    <span class="badge bg-primary fs-6">Gestión de inventario</span>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <a asp-action="Index" asp-route-estado="" class="text-decoration-none">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Total de lotes</div>
+                    <div class="fs-3 fw-bold">@ViewBag.TotalLotes</div>
+                    <div class="small text-muted">Todos los registros</div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <a asp-action="Index" asp-route-estado="vigentes" class="text-decoration-none">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Vigentes</div>
+                    <div class="fs-3 fw-bold text-success">@ViewBag.Vigentes</div>
+                    <div class="small text-muted">Más de 90 días</div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <a asp-action="Index" asp-route-estado="por-vencer" class="text-decoration-none">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Por vencer</div>
+                    <div class="fs-3 fw-bold text-warning">@ViewBag.PorVencer</div>
+                    <div class="small text-muted">Próximos 90 días</div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-6 col-lg-3">
+        <a asp-action="Index" asp-route-estado="vencidos" class="text-decoration-none">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Vencidos</div>
+                    <div class="fs-3 fw-bold text-danger">@ViewBag.Vencidos</div>
+                    <div class="small text-muted">Con existencias disponibles</div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <form asp-action="Index" method="get" class="row g-2 mb-4">
+            <div class="col-md-6">
+                <input type="search" name="buscar" value="@ViewBag.Buscar"
+                       class="form-control"
+                       placeholder="Buscar por medicamento o código de lote..." />
+            </div>
+
+            <div class="col-md-3">
+                <select name="estado" class="form-select">
+                    <option value="" selected="@(string.IsNullOrEmpty(ViewBag.Estado))">Todos los estados</option>
+                    <option value="vigentes" selected="@(ViewBag.Estado == "vigentes")">Vigentes</option>
+                    <option value="por-vencer" selected="@(ViewBag.Estado == "por-vencer")">Por vencer</option>
+                    <option value="vencidos" selected="@(ViewBag.Estado == "vencidos")">Vencidos</option>
+                </select>
+            </div>
+
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">Buscar</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Código de lote</th>
+                        <th>Medicamento</th>
+                        <th class="text-end">Cantidad inicial</th>
+                        <th class="text-end">Disponible</th>
+                        <th>Fabricación</th>
+                        <th>Vencimiento</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var lote in Model)
+                    {
+                        var dias = lote.FechaVencimiento.DayNumber - hoy.DayNumber;
+                        var vencido = dias < 0;
+                        var porVencer = dias >= 0 && dias <= 90;
+
+                        <tr>
+                            <td class="fw-semibold">@lote.CodigoLote</td>
+                            <td>@lote.Medicamento?.Nombre</td>
+                            <td class="text-end">@lote.CantidadInicial</td>
+                            <td class="text-end fw-semibold">@lote.CantidadActual</td>
+                            <td>
+                                @(lote.FechaFabricacion?.ToString("dd/MM/yyyy") ?? "—")
+                            </td>
+                            <td>@lote.FechaVencimiento.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                @if (lote.CantidadActual <= 0)
+                                {
+                                    <span class="badge bg-secondary">Sin existencias</span>
+                                }
+                                else if (vencido)
+                                {
+                                    <span class="badge bg-danger">Vencido</span>
+                                }
+                                else if (porVencer)
+                                {
+                                    <span class="badge bg-warning text-dark">Por vencer (@dias días)</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">Vigente</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                No se encontraron lotes con los criterios seleccionados.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

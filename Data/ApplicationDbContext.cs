@@ -23,27 +23,34 @@ public class ApplicationDbContext : DbContext
 
         modelBuilder.Entity<Farmacia>(e =>
         {
-            e.ToTable("farmacias");
+            e.ToTable("farmacias", t =>
+                t.HasCheckConstraint("ck_farmacias_nombre", "length(trim(nombre)) >= 2"));
             e.HasIndex(x => x.Nit).IsUnique();
             e.Property(x => x.FechaCreacion).HasDefaultValueSql("CURRENT_TIMESTAMP");
         });
 
         modelBuilder.Entity<Categoria>(e =>
         {
-            e.ToTable("categorias");
+            e.ToTable("categorias", t =>
+                t.HasCheckConstraint("ck_categorias_nombre", "length(trim(nombre)) >= 2"));
             e.HasIndex(x => x.Nombre).IsUnique();
             e.Property(x => x.Activa).HasDefaultValue(true);
         });
 
         modelBuilder.Entity<Proveedor>(e =>
         {
-            e.ToTable("proveedores");
+            e.ToTable("proveedores", t =>
+                t.HasCheckConstraint("ck_proveedores_razon_social", "length(trim(razon_social)) >= 2"));
             e.Property(x => x.Activo).HasDefaultValue(true);
         });
 
         modelBuilder.Entity<Medicamento>(e =>
         {
-            e.ToTable("medicamentos");
+            e.ToTable("medicamentos", t =>
+            {
+                t.HasCheckConstraint("ck_medicamentos_stock_minimo", "stock_minimo >= 0");
+                t.HasCheckConstraint("ck_medicamentos_nombre", "length(trim(nombre)) >= 2");
+            });
             e.HasIndex(x => x.CodigoBarras).IsUnique();
             e.Property(x => x.StockMinimo).HasDefaultValue(0);
             e.Property(x => x.RequiereReceta).HasDefaultValue(false);
@@ -64,11 +71,14 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<Compra>(e =>
         {
             e.ToTable("compras", t =>
-                t.HasCheckConstraint(
-                    "ck_compras_estado",
-                    "estado IN ('REGISTRADA', 'ANULADA')"));
+            {
+                t.HasCheckConstraint("ck_compras_total", "total >= 0");
+                t.HasCheckConstraint("ck_compras_estado",
+                    "estado IN ('REGISTRADA', 'ANULADA')");
+            });
 
             e.HasIndex(x => new { x.ProveedorId, x.NumeroDocumento }).IsUnique();
+            e.HasIndex(x => x.FechaCompra);
             e.Property(x => x.FechaCompra).HasDefaultValueSql("CURRENT_DATE");
             e.Property(x => x.Estado).HasDefaultValue("REGISTRADA");
             e.Property(x => x.Total).HasDefaultValue(0m);
@@ -114,10 +124,12 @@ public class ApplicationDbContext : DbContext
                 t.HasCheckConstraint("ck_lotes_cantidad_inicial", "cantidad_inicial > 0");
                 t.HasCheckConstraint("ck_lotes_cantidad_actual", "cantidad_actual >= 0");
                 t.HasCheckConstraint("ck_lotes_precio_compra", "precio_compra > 0");
+                t.HasCheckConstraint("ck_lotes_fechas", "fecha_fabricacion IS NULL OR fecha_vencimiento > fecha_fabricacion");
             });
 
             e.HasIndex(x => new { x.MedicamentoId, x.CodigoLote }).IsUnique();
             e.HasIndex(x => x.DetalleCompraId).IsUnique();
+            e.HasIndex(x => x.FechaVencimiento);
             e.Property(x => x.FechaRegistro).HasDefaultValueSql("CURRENT_TIMESTAMP");
 
             e.HasOne(x => x.Medicamento)
@@ -141,6 +153,8 @@ public class ApplicationDbContext : DbContext
                 t.HasCheckConstraint("ck_movimientos_cantidad", "cantidad > 0");
             });
 
+            e.HasIndex(x => new { x.LoteId, x.FechaMovimiento });
+
             e.Property(x => x.FechaMovimiento).HasDefaultValueSql("CURRENT_TIMESTAMP");
 
             e.HasOne(x => x.Lote)
@@ -148,7 +162,6 @@ public class ApplicationDbContext : DbContext
                 .HasForeignKey(x => x.LoteId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
-
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())
         {
             foreach (var propiedad in entityType.GetProperties()
@@ -160,3 +173,10 @@ public class ApplicationDbContext : DbContext
         }
     }
 }
+
+
+
+
+
+
+
