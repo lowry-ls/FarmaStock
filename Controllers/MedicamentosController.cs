@@ -1,26 +1,35 @@
-using Microsoft.AspNetCore.Mvc;
+
 using Actividad04Middleware.Interfaces;
 using Actividad04Middleware.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace Actividad04Middleware.Controllers;
 
 public class MedicamentosController : Controller
 {
     private readonly IRepository<Medicamento> _medicamentoRepo;
+    private readonly IRepository<Farmacia> _farmaciaRepo;
 
-    public MedicamentosController(IRepository<Medicamento> medicamentoRepo)
+    public MedicamentosController(
+        IRepository<Medicamento> medicamentoRepo,
+        IRepository<Farmacia> farmaciaRepo)
     {
         _medicamentoRepo = medicamentoRepo;
+        _farmaciaRepo = farmaciaRepo;
     }
 
+    [HttpGet]
     public async Task<IActionResult> Index()
     {
-        var items = await _medicamentoRepo.GetAllAsync();
-        return View(items);
+        var medicamentos = await _medicamentoRepo.GetAllAsync();
+        return View(medicamentos);
     }
 
-    public IActionResult Create()
+    [HttpGet]
+    public async Task<IActionResult> Create()
     {
+        await CargarFarmaciasAsync();
         return View();
     }
 
@@ -29,10 +38,28 @@ public class MedicamentosController : Controller
     public async Task<IActionResult> Create(Medicamento model)
     {
         if (!ModelState.IsValid)
+        {
+            await CargarFarmaciasAsync(model.FarmaciaId);
             return View(model);
+        }
 
         await _medicamentoRepo.AddAsync(model);
         await _medicamentoRepo.SaveChangesAsync();
+
+        TempData["Mensaje"] = "Medicamento registrado correctamente.";
+
         return RedirectToAction(nameof(Index));
+    }
+
+    private async Task CargarFarmaciasAsync(int? farmaciaSeleccionada = null)
+    {
+        var farmacias = await _farmaciaRepo.GetAllAsync();
+
+        ViewBag.Farmacias = new SelectList(
+            farmacias,
+            "Id",
+            "Nombre",
+            farmaciaSeleccionada
+        );
     }
 }

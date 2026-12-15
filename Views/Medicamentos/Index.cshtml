@@ -1,0 +1,45 @@
+
+@model IEnumerable<Actividad04Middleware.Models.Medicamento>
+
+@{
+    ViewData["Title"] = "Medicamentos";
+}
+
+<h1>Listado de medicamentos</h1>
+
+@if (TempData["Mensaje"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Mensaje"]
+    </div>
+}
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">
+        Registrar medicamento
+    </a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Principio activo</th>
+            <th>Presentación</th>
+            <th>Stock mínimo</th>
+            <th>Farmacia (ID)</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var medicamento in Model)
+        {
+            <tr>
+                <td>@medicamento.Nombre</td>
+                <td>@medicamento.PrincipioActivo</td>
+                <td>@medicamento.Presentacion</td>
+                <td>@medicamento.StockMinimo</td>
+                <td>@medicamento.FarmaciaId</td>
+            </tr>
+        }
+    </tbody>
+</table>
