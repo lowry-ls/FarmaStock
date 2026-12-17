@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Actividad04Middleware.Data;
@@ -27,7 +27,7 @@ public class HomeController : Controller
         ViewBag.TotalLotes = await _context.Lotes.CountAsync();
 
         ViewBag.StockBajo = medicamentos.Count(m =>
-            m.Lotes.Sum(l => l.Cantidad) <= m.StockMinimo);
+            m.Lotes.Sum(l => l.CantidadActual) <= m.StockMinimo);
 
         ViewBag.ProximosVencer = await _context.Lotes.CountAsync(l =>
             l.FechaVencimiento >= hoy &&
@@ -52,3 +52,4 @@ public class HomeController : Controller
         return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
 }
+
