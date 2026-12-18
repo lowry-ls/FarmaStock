@@ -1,0 +1,15 @@
+
+@model Actividad04Middleware.ViewModels.StatCardViewModel
+
+<article class="stat-card">
+    <div class="stat-top">
+        <span class="stat-icon @Model.Color">@Model.Icono</span>
+        <span class="stat-tag">@Model.Etiqueta</span>
+    </div>
+
+    <div class="stat-number">@Model.Valor</div>
+
+    <div class="stat-label">@Model.Titulo</div>
+
+    <div class="stat-bottom">@Model.Descripcion</div>
+</article>

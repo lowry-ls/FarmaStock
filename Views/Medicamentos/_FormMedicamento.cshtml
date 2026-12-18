@@ -1,5 +1,5 @@
-
-@model Actividad04Middleware.Models.Medicamento
+﻿
+@model Actividad04Middleware.ViewModels.MedicamentoCreateViewModel
 
 <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
@@ -23,7 +23,7 @@
 
 <div class="mb-3">
     <label asp-for="StockMinimo" class="form-label"></label>
-    <input asp-for="StockMinimo" type="number" min="0" class="form-control" />
+    <input asp-for="StockMinimo" type="number" class="form-control" />
     <span asp-validation-for="StockMinimo" class="text-danger"></span>
 </div>
 
@@ -34,3 +34,4 @@
     </select>
     <span asp-validation-for="FarmaciaId" class="text-danger"></span>
 </div>
+

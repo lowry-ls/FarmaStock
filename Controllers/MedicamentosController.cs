@@ -1,6 +1,7 @@
 
 using Actividad04Middleware.Interfaces;
 using Actividad04Middleware.Models;
+using Actividad04Middleware.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
@@ -33,23 +34,34 @@ public class MedicamentosController : Controller
         return View();
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(Medicamento model)
+
+[HttpPost]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> Create(MedicamentoCreateViewModel vm)
+{
+    if (!ModelState.IsValid)
     {
-        if (!ModelState.IsValid)
-        {
-            await CargarFarmaciasAsync(model.FarmaciaId);
-            return View(model);
-        }
-
-        await _medicamentoRepo.AddAsync(model);
-        await _medicamentoRepo.SaveChangesAsync();
-
-        TempData["Mensaje"] = "Medicamento registrado correctamente.";
-
-        return RedirectToAction(nameof(Index));
+        await CargarFarmaciasAsync(vm.FarmaciaId);
+        return View(vm);
     }
+
+    var nuevoMedicamento = new Medicamento
+    {
+        Nombre = vm.Nombre,
+        PrincipioActivo = vm.PrincipioActivo,
+        Presentacion = vm.Presentacion,
+        StockMinimo = vm.StockMinimo,
+        FarmaciaId = vm.FarmaciaId
+    };
+
+    await _medicamentoRepo.AddAsync(nuevoMedicamento);
+    await _medicamentoRepo.SaveChangesAsync();
+
+    TempData["Mensaje"] = "Medicamento registrado correctamente.";
+
+    return RedirectToAction(nameof(Index));
+}
+
 
     private async Task CargarFarmaciasAsync(int? farmaciaSeleccionada = null)
     {

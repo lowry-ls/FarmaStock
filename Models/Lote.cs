@@ -1,5 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
+
+using System.ComponentModel.DataAnnotations;
 
 namespace Actividad04Middleware.Models;
 
@@ -7,28 +7,23 @@ public class Lote
 {
     public int Id { get; set; }
 
-    [Required, StringLength(50)]
+    [Required(ErrorMessage = "El código del lote es obligatorio.")]
+    [StringLength(50)]
     public string CodigoLote { get; set; } = string.Empty;
 
-    [Range(1, int.MaxValue)]
-    public int CantidadInicial { get; set; }
-
-    [Range(0, int.MaxValue)]
-    public int CantidadActual { get; set; }
-
-    public DateOnly? FechaFabricacion { get; set; }
+    [Range(0, int.MaxValue, ErrorMessage = "La cantidad no puede ser negativa.")]
+    public int Cantidad { get; set; }
 
     [Required]
     public DateOnly FechaVencimiento { get; set; }
 
-    [Range(0.01, 999999999999.99)]
+    [Range(typeof(decimal), "0.01", "999999999999.99",
+        ErrorMessage = "El precio de compra debe ser mayor que cero.")]
     public decimal PrecioCompra { get; set; }
 
+    // Relación con Medicamento.
+    [Required]
     public int MedicamentoId { get; set; }
-    public Medicamento? Medicamento { get; set; }
 
-    public int? DetalleCompraId { get; set; }
-    public DetalleCompra? DetalleCompra { get; set; }
-
-    public DateTime FechaRegistro { get; set; } = DateTime.UtcNow;
+    public Medicamento Medicamento { get; set; } = null!;
 }

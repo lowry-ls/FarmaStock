@@ -1,7 +1,4 @@
-﻿@{
-    var controladorActual = ViewContext.RouteData.Values["controller"]?.ToString();
-}
-
+﻿
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -11,82 +8,53 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Actividad04Middleware.styles.css" asp-append-version="true" />
-    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
     <div class="app-shell">
         <aside class="sidebar">
-            <div class="sidebar-header">
-                <a asp-controller="Home" asp-action="Index" class="brand-link">
-                    <span class="brand-icon">✚</span>
-                    <span>FarmaStock</span>
-                </a>
-                <small>GESTIÓN FARMACÉUTICA</small>
-            </div>
+            <a class="brand" asp-controller="Home" asp-action="Index">
+                <span class="brand-icon">✚</span>
+                <span>Farma<span class="brand-light">Stock</span></span>
+            </a>
 
-            <nav class="sidebar-nav">
-                <div class="nav-section-title">GENERAL</div>
-                <a asp-controller="Home" asp-action="Index"
-                   class="nav-link @(controladorActual == "Home" ? "active" : "")">
-                    <span>⌂</span> Panel principal
-                </a>
+            <div class="sidebar-label">MENÚ PRINCIPAL</div>
 
-                <div class="nav-section-title">GESTIÓN</div>
-                <a asp-controller="Medicamentos" asp-action="Index"
-                   class="nav-link @(controladorActual == "Medicamentos" ? "active" : "")">
-                    <span>✚</span> Medicamentos
+            <nav class="side-nav">
+                <a class="side-link active" asp-controller="Home" asp-action="Index">
+                    <span>▦</span> Panel principal
                 </a>
-                <a asp-controller="Categorias" asp-action="Index"
-                   class="nav-link @(controladorActual == "Categorias" ? "active" : "")">
-                    <span>▦</span> Categorías
+                <a class="side-link" href="#inventario">
+                    <span>▤</span> Inventario
                 </a>
-                <a asp-controller="Farmacias" asp-action="Index"
-                   class="nav-link @(controladorActual == "Farmacias" ? "active" : "")">
-                    <span>⌂</span> Farmacias
+                <a class="side-link" href="#lotes">
+                    <span>▣</span> Lotes y vencimientos
                 </a>
-                <a asp-controller="Proveedores" asp-action="Index"
-                   class="nav-link @(controladorActual == "Proveedores" ? "active" : "")">
-                    <span>▣</span> Proveedores
-                </a>
-
-                <div class="nav-section-title">INVENTARIO</div>
-                <a asp-controller="Compras" asp-action="Index"
-                   class="nav-link @(controladorActual == "Compras" ? "active" : "")">
-                    <span>🛒</span> Compras
-                </a>
-                <a asp-controller="Lotes" asp-action="Index"
-                   class="nav-link @(controladorActual == "Lotes" ? "active" : "")">
-                    <span>▤</span> Lotes y vencimientos
-                </a>
-                <a asp-controller="MovimientosInventario" asp-action="Index"
-                   class="nav-link @(controladorActual == "MovimientosInventario" ? "active" : "")">
-                    <span>⇄</span> Movimientos
-                </a>
-
-                <div class="nav-section-title">CONSULTAS</div>
-                <a asp-controller="Reportes" asp-action="Index"
-                   class="nav-link @(controladorActual == "Reportes" ? "active" : "")">
-                    <span>▥</span> Reportes
+                <a class="side-link" href="#alertas">
+                    <span>⚑</span> Alertas
                 </a>
             </nav>
 
-            <div class="sidebar-footer">
-                <span>FarmaStock</span>
-                <small>Gestión de inventario</small>
+            <div class="sidebar-bottom">
+                <div class="sidebar-status">
+                    <span class="status-dot"></span>
+                    Sistema conectado
+                    <small>PostgreSQL</small>
+                </div>
+                <div class="sidebar-footer">FarmaStock · 2026</div>
             </div>
         </aside>
 
         <div class="main-area">
             <header class="topbar">
                 <div>
-                    <span class="topbar-label">GESTIÓN FARMACÉUTICA</span>
-                    <h6>@ViewData["Title"]</h6>
+                    <span class="topbar-caption">GESTIÓN FARMACÉUTICA</span>
+                    <h2>Panel de control</h2>
                 </div>
                 <div class="topbar-user">
-                    <span class="user-avatar">A</span>
+                    <span class="user-avatar">F</span>
                     <div>
                         <strong>Administrador</strong>
-                        <small>Usuario del sistema</small>
+                        <small>Inventario</small>
                     </div>
                 </div>
             </header>
@@ -95,8 +63,9 @@
                 @RenderBody()
             </main>
 
-            <footer class="text-center py-3">
-                <small>FarmaStock · Sistema de gestión de inventario</small>
+            <footer class="main-footer">
+                FarmaStock · Sistema de inventario farmacéutico
+                <span>Desarrollado con ASP.NET Core y PostgreSQL</span>
             </footer>
         </div>
     </div>

@@ -9,7 +9,7 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.AddDbContext<Actividad04Middleware.Data.ApplicationDbContext>(options =>
     options.UseNpgsql(
-        builder.Configuration.GetConnectionString("DefaultConnection")).UseSnakeCaseNamingConvention());
+        builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Registrar el repositorio genérico (Patrón Repository)
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));

@@ -1,5 +1,5 @@
-
-@model Actividad04Middleware.Models.Medicamento
+﻿
+@model Actividad04Middleware.ViewModels.MedicamentoCreateViewModel
 
 @{
     ViewData["Title"] = "Registrar medicamento";
@@ -7,7 +7,7 @@
 
 <h1>Registrar medicamento</h1>
 
-<form asp-action="Create" method="post">
+<form asp-action="Create" method="post" novalidate>
     <partial name="_FormMedicamento" model="Model" />
 
     <button type="submit" class="btn btn-primary">
@@ -22,3 +22,4 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }
+

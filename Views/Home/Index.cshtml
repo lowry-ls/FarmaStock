@@ -1,5 +1,6 @@
 ﻿
 @using Actividad04Middleware.Models
+@using Actividad04Middleware.ViewModels
 @{
     ViewData["Title"] = "Panel principal";
     var medicamentos = ViewBag.Medicamentos as List<Medicamento> ?? new List<Medicamento>();
@@ -17,46 +18,49 @@
 </section>
 
 <section class="stats-grid">
-    <article class="stat-card">
-        <div class="stat-top">
-            <span class="stat-icon blue">▤</span>
-            <span class="stat-tag">Catálogo</span>
-        </div>
-        <div class="stat-number">@ViewBag.TotalMedicamentos</div>
-        <div class="stat-label">Medicamentos registrados</div>
-        <div class="stat-bottom">Productos en el catálogo</div>
-    </article>
 
-    <article class="stat-card">
-        <div class="stat-top">
-            <span class="stat-icon green">▣</span>
-            <span class="stat-tag">Existencias</span>
-        </div>
-        <div class="stat-number">@ViewBag.TotalLotes</div>
-        <div class="stat-label">Lotes registrados</div>
-        <div class="stat-bottom">Lotes en el inventario</div>
-    </article>
+    @await Html.PartialAsync("_StatCard", new StatCardViewModel
+    {
+        Titulo = "Medicamentos registrados",
+        Valor = ViewBag.TotalMedicamentos,
+        Descripcion = "Productos en el catálogo",
+        Icono = "▤",
+        Color = "blue",
+        Etiqueta = "Catálogo"
+    })
 
-    <article class="stat-card">
-        <div class="stat-top">
-            <span class="stat-icon orange">⚑</span>
-            <span class="stat-tag">Atención</span>
-        </div>
-        <div class="stat-number">@ViewBag.StockBajo</div>
-        <div class="stat-label">Medicamentos con stock bajo</div>
-        <div class="stat-bottom">Igual o inferior al stock mínimo</div>
-    </article>
+    @await Html.PartialAsync("_StatCard", new StatCardViewModel
+    {
+        Titulo = "Lotes registrados",
+        Valor = ViewBag.TotalLotes,
+        Descripcion = "Lotes en el inventario",
+        Icono = "▣",
+        Color = "green",
+        Etiqueta = "Existencias"
+    })
 
-    <article class="stat-card">
-        <div class="stat-top">
-            <span class="stat-icon red">◷</span>
-            <span class="stat-tag">Vencimiento</span>
-        </div>
-        <div class="stat-number">@ViewBag.ProximosVencer</div>
-        <div class="stat-label">Lotes próximos a vencer</div>
-        <div class="stat-bottom">Dentro de los próximos 30 días</div>
-    </article>
+    @await Html.PartialAsync("_StatCard", new StatCardViewModel
+    {
+        Titulo = "Medicamentos con stock bajo",
+        Valor = ViewBag.StockBajo,
+        Descripcion = "Igual o inferior al stock mínimo",
+        Icono = "⚑",
+        Color = "orange",
+        Etiqueta = "Atención"
+    })
+
+    @await Html.PartialAsync("_StatCard", new StatCardViewModel
+    {
+        Titulo = "Lotes próximos a vencer",
+        Valor = ViewBag.ProximosVencer,
+        Descripcion = "Dentro de los próximos 30 días",
+        Icono = "◷",
+        Color = "red",
+        Etiqueta = "Vencimiento"
+    })
+
 </section>
+
 
 <section class="content-card" id="inventario">
     <div class="card-heading">
@@ -85,7 +89,7 @@
                 {
                     @foreach (var medicamento in medicamentos)
                     {
-                        var stock = medicamento.Lotes.Sum(l => l.CantidadActual);
+                        var stock = medicamento.Lotes.Sum(l => l.Cantidad);
                         var bajo = stock <= medicamento.StockMinimo;
 
                         <tr>
@@ -161,4 +165,3 @@
         </div>
     </article>
 </section>
-
