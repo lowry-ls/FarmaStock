@@ -1,4 +1,5 @@
-﻿using Actividad04Middleware.Data;
+﻿using Microsoft.AspNetCore.Authorization;
+using Actividad04Middleware.Data;
 using Actividad04Middleware.Models;
 using Actividad04Middleware.ViewModels;
 using Microsoft.AspNetCore.Mvc;
@@ -6,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Actividad04Middleware.Controllers;
 
+[Authorize(Roles = "Admin")] // Solo administradores
 public class ReportesController : Controller
 {
     private readonly ApplicationDbContext _context;
@@ -15,6 +17,25 @@ public class ReportesController : Controller
         _context = context;
     }
 
+    // Descarga del reporte en el formato que elija el usuario
+    [HttpGet]
+    public async Task<IActionResult> Descargar(
+        string formato,
+        [FromServices] Actividad04Middleware.Services.IReportService servicio)
+    {
+        if (formato != "pdf" && formato != "excel")
+            return BadRequest("Formato no válido.");
+
+        var productos = await servicio.ObtenerProductosAsync();
+        var nombre = $"Inventario_{DateTime.Now:yyyyMMdd_HHmm}";
+
+        return formato == "pdf"
+            ? File(servicio.GenerarPdfProductos(productos), "application/pdf", nombre + ".pdf")
+            : File(servicio.GenerarExcelProductos(productos),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", nombre + ".xlsx");
+    }
+
+    
     public async Task<IActionResult> Index()
     {
         var hoy = DateOnly.FromDateTime(DateTime.Today);

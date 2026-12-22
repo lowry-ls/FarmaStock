@@ -1,10 +1,12 @@
-﻿using Actividad04Middleware.Interfaces;
+﻿using Microsoft.AspNetCore.Authorization;
+using Actividad04Middleware.Interfaces;
 using Actividad04Middleware.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace Actividad04Middleware.Controllers;
 
+[Authorize(Roles = "Admin")] // Solo administradores
 public class ProveedoresController : Controller
 {
     private readonly IRepository<Proveedor> _repository;
@@ -19,11 +21,13 @@ public class ProveedoresController : Controller
         return View(await _repository.GetAllAsync());
     }
 
+    [Authorize(Roles = "Admin")]
     public IActionResult Create()
     {
         return View(new Proveedor());
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(Proveedor proveedor)
@@ -46,12 +50,14 @@ public class ProveedoresController : Controller
         }
     }
 
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Edit(int id)
     {
         var proveedor = await _repository.GetByIdAsync(id);
         return proveedor == null ? NotFound() : View(proveedor);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, Proveedor proveedor)
@@ -77,12 +83,14 @@ public class ProveedoresController : Controller
         }
     }
 
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {
         var proveedor = await _repository.GetByIdAsync(id);
         return proveedor == null ? NotFound() : View(proveedor);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)

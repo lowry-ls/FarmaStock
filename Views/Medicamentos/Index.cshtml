@@ -15,9 +15,12 @@
 }
 
 <p>
-    <a asp-action="Create" class="btn btn-primary">
-        Registrar medicamento
-    </a>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="Create" class="btn btn-primary">
+            Registrar medicamento
+        </a>
+    }
 </p>
 
 <table class="table">

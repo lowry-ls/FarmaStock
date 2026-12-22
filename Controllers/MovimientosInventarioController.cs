@@ -1,4 +1,5 @@
-﻿using Actividad04Middleware.Data;
+﻿using Microsoft.AspNetCore.Authorization;
+using Actividad04Middleware.Data;
 using Actividad04Middleware.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -6,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Actividad04Middleware.Controllers;
 
+[Authorize] // Solo usuarios con sesión iniciada
 public class MovimientosInventarioController : Controller
 {
     private readonly ApplicationDbContext _context;
@@ -58,12 +60,12 @@ public class MovimientosInventarioController : Controller
         if (desde.HasValue)
         {
             consulta = consulta.Where(m =>
-                m.FechaMovimiento >= desde.Value);
+                m.FechaMovimiento >= DateTime.SpecifyKind(desde.Value, DateTimeKind.Utc));
         }
 
         if (hasta.HasValue)
         {
-            var limite = hasta.Value.Date.AddDays(1);
+            var limite = DateTime.SpecifyKind(hasta.Value.Date.AddDays(1), DateTimeKind.Utc);
 
             consulta = consulta.Where(m =>
                 m.FechaMovimiento < limite);
@@ -82,12 +84,14 @@ public class MovimientosInventarioController : Controller
         return View(movimientos);
     }
 
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create()
     {
         await CargarLotes();
         return View();
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(MovimientoInventario movimiento)

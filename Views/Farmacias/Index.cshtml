@@ -8,7 +8,10 @@
         <h2>Farmacias</h2>
         <p class="text-muted">Administra los establecimientos registrados.</p>
     </div>
-    <a asp-action="Create" class="btn btn-success">+ Nueva farmacia</a>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="Create" class="btn btn-success">+ Nueva farmacia</a>
+    }
 </div>
 
 @if (TempData["Mensaje"] != null)
@@ -42,10 +45,13 @@
                             <td>@(farmacia.Telefono ?? "—")</td>
                             <td>@(farmacia.Nit ?? "—")</td>
                             <td class="text-end">
-                                <a asp-action="Edit" asp-route-id="@farmacia.Id"
-                                   class="btn btn-sm btn-outline-primary">Editar</a>
-                                <a asp-action="Delete" asp-route-id="@farmacia.Id"
-                                   class="btn btn-sm btn-outline-danger">Eliminar</a>
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <a asp-action="Edit" asp-route-id="@farmacia.Id"
+                                       class="btn btn-sm btn-outline-primary">Editar</a>
+                                    <a asp-action="Delete" asp-route-id="@farmacia.Id"
+                                       class="btn btn-sm btn-outline-danger">Eliminar</a>
+                                }
                             </td>
                         </tr>
                     }

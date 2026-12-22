@@ -1,4 +1,5 @@
-﻿using Actividad04Middleware.Data;
+﻿using Microsoft.AspNetCore.Authorization;
+using Actividad04Middleware.Data;
 using Actividad04Middleware.Models;
 using Actividad04Middleware.ViewModels;
 using Microsoft.AspNetCore.Mvc;
@@ -7,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Actividad04Middleware.Controllers;
 
+[Authorize(Roles = "Admin")] // Solo administradores
 public class ComprasController : Controller
 {
     private readonly ApplicationDbContext _context;
@@ -27,12 +29,14 @@ public class ComprasController : Controller
         return View(compras);
     }
 
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create()
     {
         await CargarListasAsync();
         return View(new CompraEntradaViewModel());
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(CompraEntradaViewModel modelo)
@@ -60,7 +64,7 @@ public class ComprasController : Controller
                 Observacion = modelo.Observacion,
                 Estado = "REGISTRADA",
                 Total = modelo.Detalles.Sum(d => d.Cantidad * d.PrecioUnitario),
-                FechaRegistro = DateTime.Now
+                FechaRegistro = DateTime.UtcNow
             };
 
             _context.Compras.Add(compra);
@@ -88,14 +92,14 @@ public class ComprasController : Controller
                 var lote = new Lote
                 {
                     CodigoLote = entrada.CodigoLote.Trim(),
-                    CantidadInicial = 0,
+                    CantidadInicial = entrada.Cantidad,
                     CantidadActual = 0,
                     FechaFabricacion = entrada.FechaFabricacion,
                     FechaVencimiento = entrada.FechaVencimiento,
                     PrecioCompra = entrada.PrecioUnitario,
                     MedicamentoId = entrada.MedicamentoId,
                     DetalleCompraId = detalle.Id,
-                    FechaRegistro = DateTime.Now
+                    FechaRegistro = DateTime.UtcNow
                 };
 
                 lotes.Add(lote);
@@ -113,7 +117,7 @@ public class ComprasController : Controller
                     Cantidad = modelo.Detalles[i].Cantidad,
                     Referencia = compra.NumeroDocumento,
                     Motivo = "Entrada por compra",
-                    FechaMovimiento = DateTime.Now
+                    FechaMovimiento = DateTime.UtcNow
                 });
             }
 

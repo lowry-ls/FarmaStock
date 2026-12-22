@@ -9,7 +9,10 @@
         <h2>Movimientos de inventario</h2>
         <p class="text-muted">Historial de entradas, salidas y ajustes de existencias.</p>
     </div>
-    <a asp-action="Create" class="btn btn-primary">Registrar movimiento</a>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="Create" class="btn btn-primary">Registrar movimiento</a>
+    }
 </div>
 
 @if (TempData["Exito"] != null)

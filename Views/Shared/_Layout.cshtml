@@ -25,6 +25,8 @@
             </div>
 
             <nav class="sidebar-nav">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
                 <div class="nav-section-title">GENERAL</div>
                 <a asp-controller="Home" asp-action="Index"
                    class="nav-link @(controladorActual == "Home" ? "active" : "")">
@@ -40,20 +42,26 @@
                    class="nav-link @(controladorActual == "Categorias" ? "active" : "")">
                     <span>▦</span> Categorías
                 </a>
-                <a asp-controller="Farmacias" asp-action="Index"
+                @if (User.IsInRole("Admin")) {
+<a asp-controller="Farmacias" asp-action="Index"
                    class="nav-link @(controladorActual == "Farmacias" ? "active" : "")">
                     <span>⌂</span> Farmacias
                 </a>
-                <a asp-controller="Proveedores" asp-action="Index"
+}
+                @if (User.IsInRole("Admin")) {
+<a asp-controller="Proveedores" asp-action="Index"
                    class="nav-link @(controladorActual == "Proveedores" ? "active" : "")">
                     <span>▣</span> Proveedores
                 </a>
+}
 
                 <div class="nav-section-title">INVENTARIO</div>
-                <a asp-controller="Compras" asp-action="Index"
+                @if (User.IsInRole("Admin")) {
+<a asp-controller="Compras" asp-action="Index"
                    class="nav-link @(controladorActual == "Compras" ? "active" : "")">
                     <span>🛒</span> Compras
                 </a>
+}
                 <a asp-controller="Lotes" asp-action="Index"
                    class="nav-link @(controladorActual == "Lotes" ? "active" : "")">
                     <span>▤</span> Lotes y vencimientos
@@ -63,11 +71,14 @@
                     <span>⇄</span> Movimientos
                 </a>
 
-                <div class="nav-section-title">CONSULTAS</div>
-                <a asp-controller="Reportes" asp-action="Index"
+                @if (User.IsInRole("Admin")) { <div class="nav-section-title">CONSULTAS</div> }
+                @if (User.IsInRole("Admin")) {
+<a asp-controller="Reportes" asp-action="Index"
                    class="nav-link @(controladorActual == "Reportes" ? "active" : "")">
                     <span>▥</span> Reportes
                 </a>
+}
+                }
             </nav>
 
             <div class="sidebar-footer">
@@ -82,13 +93,21 @@
                     <span class="topbar-label">GESTIÓN FARMACÉUTICA</span>
                     <h6>@ViewData["Title"]</h6>
                 </div>
-                <div class="topbar-user">
-                    <span class="user-avatar">A</span>
-                    <div>
-                        <strong>Administrador</strong>
-                        <small>Usuario del sistema</small>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="topbar-user">
+                            <span class="user-avatar">@User.Identity.Name![..1].ToUpper()</span>
+                            <div>
+                                <strong>@User.Identity.Name</strong>
+                                <small>@(User.IsInRole("Admin") ? "Administrador" : "Usuario")</small>
+                            </div>
+                        </div>
+                        <form asp-controller="Account" asp-action="Logout" method="post">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">Cerrar sesión</button>
+                        </form>
                     </div>
-                </div>
+                }
             </header>
 
             <main class="content-area">

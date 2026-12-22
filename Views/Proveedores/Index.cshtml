@@ -8,7 +8,10 @@
         <h2>Proveedores</h2>
         <p class="text-muted">Administra los proveedores de medicamentos.</p>
     </div>
-    <a asp-action="Create" class="btn btn-success">+ Nuevo proveedor</a>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="Create" class="btn btn-success">+ Nuevo proveedor</a>
+    }
 </div>
 
 @if (TempData["Mensaje"] != null)
@@ -50,10 +53,13 @@
                                 </span>
                             </td>
                             <td class="text-end">
-                                <a asp-action="Edit" asp-route-id="@proveedor.Id"
-                                   class="btn btn-sm btn-outline-primary">Editar</a>
-                                <a asp-action="Delete" asp-route-id="@proveedor.Id"
-                                   class="btn btn-sm btn-outline-danger">Eliminar</a>
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <a asp-action="Edit" asp-route-id="@proveedor.Id"
+                                       class="btn btn-sm btn-outline-primary">Editar</a>
+                                    <a asp-action="Delete" asp-route-id="@proveedor.Id"
+                                       class="btn btn-sm btn-outline-danger">Eliminar</a>
+                                }
                             </td>
                         </tr>
                     }

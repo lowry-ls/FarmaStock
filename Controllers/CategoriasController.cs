@@ -1,9 +1,11 @@
-﻿using Actividad04Middleware.Interfaces;
+﻿using Microsoft.AspNetCore.Authorization;
+using Actividad04Middleware.Interfaces;
 using Actividad04Middleware.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Actividad04Middleware.Controllers;
 
+[Authorize] // Solo usuarios con sesión iniciada
 public class CategoriasController : Controller
 {
     private readonly IRepository<Categoria> _repository;
@@ -18,11 +20,13 @@ public class CategoriasController : Controller
         return View(await _repository.GetAllAsync());
     }
 
+    [Authorize(Roles = "Admin")]
     public IActionResult Create()
     {
         return View();
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(Categoria categoria)
@@ -37,12 +41,14 @@ public class CategoriasController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Edit(int id)
     {
         var categoria = await _repository.GetByIdAsync(id);
         return categoria == null ? NotFound() : View(categoria);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, Categoria categoria)
@@ -60,12 +66,14 @@ public class CategoriasController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {
         var categoria = await _repository.GetByIdAsync(id);
         return categoria == null ? NotFound() : View(categoria);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)

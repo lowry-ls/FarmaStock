@@ -1,10 +1,12 @@
-﻿using Actividad04Middleware.Interfaces;
+﻿using Microsoft.AspNetCore.Authorization;
+using Actividad04Middleware.Interfaces;
 using Actividad04Middleware.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace Actividad04Middleware.Controllers;
 
+[Authorize(Roles = "Admin")] // Solo administradores
 public class FarmaciasController : Controller
 {
     private readonly IRepository<Farmacia> _repository;
@@ -19,11 +21,13 @@ public class FarmaciasController : Controller
         return View(await _repository.GetAllAsync());
     }
 
+    [Authorize(Roles = "Admin")]
     public IActionResult Create()
     {
         return View(new Farmacia());
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(Farmacia farmacia)
@@ -46,12 +50,14 @@ public class FarmaciasController : Controller
         }
     }
 
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Edit(int id)
     {
         var farmacia = await _repository.GetByIdAsync(id);
         return farmacia == null ? NotFound() : View(farmacia);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, Farmacia farmacia)
@@ -77,12 +83,14 @@ public class FarmaciasController : Controller
         }
     }
 
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {
         var farmacia = await _repository.GetByIdAsync(id);
         return farmacia == null ? NotFound() : View(farmacia);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)

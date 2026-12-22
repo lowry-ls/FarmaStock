@@ -1,4 +1,5 @@
-﻿using System.Diagnostics;
+﻿using Microsoft.AspNetCore.Authorization;
+using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Actividad04Middleware.Data;
@@ -6,6 +7,7 @@ using Actividad04Middleware.Models;
 
 namespace Actividad04Middleware.Controllers;
 
+[Authorize] // Solo usuarios con sesión iniciada
 public class HomeController : Controller
 {
     private readonly ApplicationDbContext _context;
@@ -46,6 +48,7 @@ public class HomeController : Controller
         return View();
     }
 
+    [AllowAnonymous]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {

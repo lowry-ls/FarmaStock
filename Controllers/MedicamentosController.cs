@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 
 using Actividad04Middleware.Interfaces;
 using Actividad04Middleware.Models;
@@ -6,6 +7,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace Actividad04Middleware.Controllers;
 
+[Authorize] // Solo usuarios con sesión iniciada
 public class MedicamentosController : Controller
 {
     private readonly IRepository<Medicamento> _medicamentoRepo;
@@ -26,6 +28,7 @@ public class MedicamentosController : Controller
         return View(medicamentos);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpGet]
     public async Task<IActionResult> Create()
     {
@@ -33,6 +36,7 @@ public class MedicamentosController : Controller
         return View();
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(Medicamento model)

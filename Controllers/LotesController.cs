@@ -1,10 +1,12 @@
-﻿using Actividad04Middleware.Data;
+﻿using Microsoft.AspNetCore.Authorization;
+using Actividad04Middleware.Data;
 using Actividad04Middleware.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace Actividad04Middleware.Controllers;
 
+[Authorize] // Solo usuarios con sesión iniciada
 public class LotesController : Controller
 {
     private readonly ApplicationDbContext _context;

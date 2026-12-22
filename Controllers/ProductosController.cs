@@ -1,8 +1,10 @@
+using Microsoft.AspNetCore.Authorization;
 
 using Microsoft.AspNetCore.Mvc;
 
 namespace Actividad04Middleware.Controllers
 {
+    [Authorize] // Solo usuarios con sesión iniciada
     public class ProductosController : Controller
     {
         // RUTA PERSONALIZADA SEO-FRIENDLY

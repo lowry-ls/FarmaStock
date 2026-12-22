@@ -8,7 +8,10 @@
         <h2>Categorías</h2>
         <p class="text-muted">Administra las categorías de medicamentos.</p>
     </div>
-    <a asp-action="Create" class="btn btn-success">+ Nueva categoría</a>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="Create" class="btn btn-success">+ Nueva categoría</a>
+    }
 </div>
 
 @if (TempData["Mensaje"] != null)
@@ -40,10 +43,13 @@
                                 </span>
                             </td>
                             <td class="text-end">
-                                <a asp-action="Edit" asp-route-id="@categoria.Id"
-                                   class="btn btn-sm btn-outline-primary">Editar</a>
-                                <a asp-action="Delete" asp-route-id="@categoria.Id"
-                                   class="btn btn-sm btn-outline-danger">Eliminar</a>
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <a asp-action="Edit" asp-route-id="@categoria.Id"
+                                       class="btn btn-sm btn-outline-primary">Editar</a>
+                                    <a asp-action="Delete" asp-route-id="@categoria.Id"
+                                       class="btn btn-sm btn-outline-danger">Eliminar</a>
+                                }
                             </td>
                         </tr>
                     }
