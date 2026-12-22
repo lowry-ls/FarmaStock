@@ -58,6 +58,19 @@
     </article>
 </section>
 
+<section class="content-card p-3 mb-4">
+    <div class="row g-4">
+        <div class="col-lg-7" style="position: relative; height: 320px;">
+            <canvas id="miGrafico"></canvas>
+        </div>
+        <div class="col-lg-5" style="position: relative; height: 320px;">
+            <canvas id="graficoStock"></canvas>
+        </div>
+    </div>
+    <p id="errorGrafico" class="text-danger mb-0"></p>
+</section>
+
+
 <section class="content-card" id="inventario">
     <div class="card-heading">
         <div>
@@ -162,3 +175,32 @@
     </article>
 </section>
 
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        async function cargarGrafico() {
+            try {
+                const res = await fetch('/api/Reportes/datos-grafico', { cache: 'no-store' });
+                if (!res.ok) throw new Error(res.status);
+                const datos = await res.json();
+                const crear = (id, tipo, lista, titulo) => new Chart(document.getElementById(id), {
+                    type: tipo,
+                    data: {
+                        labels: lista.map(d => d.etiqueta),
+                        datasets: [{ label: titulo, data: lista.map(d => d.valor) }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        plugins: { title: { display: true, text: titulo } }
+                    }
+                });
+                crear('miGrafico', 'bar', datos.medicamentos, 'Medicamentos por categoría');
+                crear('graficoStock', 'doughnut', datos.stock, 'Unidades en stock por categoría');
+            } catch {
+                document.getElementById('errorGrafico').textContent = 'No se pudieron cargar los gráficos.';
+            }
+        }
+        cargarGrafico();
+    </script>
+}

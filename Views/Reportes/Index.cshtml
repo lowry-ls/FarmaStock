@@ -9,6 +9,15 @@
     <p class="text-muted">Resumen y seguimiento de las existencias de la farmacia.</p>
 </div>
 
+<form asp-controller="Reportes" asp-action="Descargar" method="get" class="d-flex gap-2 mb-4">
+    <select name="formato" class="form-select w-auto" aria-label="Formato del reporte">
+        <option value="pdf">PDF</option>
+        <option value="excel">Excel</option>
+    </select>
+    <button type="submit" class="btn btn-success">Descargar reporte</button>
+</form>
+
+
 <div class="row g-3 mb-4">
     <div class="col-md-4">
         <div class="card h-100">
