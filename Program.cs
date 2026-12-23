@@ -47,6 +47,7 @@ var app = builder.Build();
 using (var alcance = app.Services.CreateScope())
 {
     var db = alcance.ServiceProvider.GetRequiredService<Actividad04Middleware.Data.ApplicationDbContext>();
+    await db.Database.MigrateAsync();
     await Actividad04Middleware.Data.InicializadorDatos.InicializarAsync(db);
     if (app.Environment.IsDevelopment()) await Actividad04Middleware.Data.DatosDemostracion.InicializarAsync(db);
 
